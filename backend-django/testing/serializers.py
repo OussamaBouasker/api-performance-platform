@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.utils import timezone
 
 from .models import CampagneTest, ResultatTest
-from apis.models import Api
+from apis.models import Api, Endpoint
 
 
 class CampagneTestSerializer(serializers.ModelSerializer):
@@ -14,17 +14,20 @@ class CampagneTestSerializer(serializers.ModelSerializer):
             'id',
             'user',
             'api',
+            'endpoint',
             'name',
             'test_type',
             'number_of_users',
             'duration',
+            'spawn_rate',
             'status',
             'started_at',
             'ended_at',
+            'csv_prefix',
             'created_at',
             'updated_at',
         ]
-        read_only_fields = ['id', 'user', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'user', 'created_at', 'updated_at', 'csv_prefix']
 
     def validate_number_of_users(self, value):
         if value <= 0:
@@ -36,6 +39,13 @@ class CampagneTestSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError('duration must be greater than 0 (seconds).')
         return value
 
+    def validate_spawn_rate(self, value):
+        if value <= 0:
+            raise serializers.ValidationError('spawn_rate must be greater than 0.')
+        return value
+
+    endpoint = serializers.PrimaryKeyRelatedField(queryset=Endpoint.objects.all(), required=False, allow_null=True)
+
     def validate_api(self, value):
         request = self.context.get('request')
         # ensure the API belongs to the user unless admin
@@ -43,6 +53,20 @@ class CampagneTestSerializer(serializers.ModelSerializer):
             if value.user != request.user:
                 raise serializers.ValidationError('You can only create campaigns for your own APIs.')
         return value
+
+    def validate_endpoint(self, value):
+        request = self.context.get('request')
+        if request and request.user and request.user.role != request.user.Role.ADMIN:
+            if value.api.user != request.user:
+                raise serializers.ValidationError('You can only use endpoints for your own APIs.')
+        return value
+
+    def validate(self, attrs):
+        api = attrs.get('api')
+        endpoint = attrs.get('endpoint')
+        if endpoint and api and endpoint.api != api:
+            raise serializers.ValidationError('The selected endpoint must belong to the same API as the campaign.')
+        return attrs
 
     def create(self, validated_data):
         user = self.context['request'].user

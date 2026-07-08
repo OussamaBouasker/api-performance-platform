@@ -25,10 +25,19 @@ class CampagneTest(models.Model):
 		on_delete=models.CASCADE,
 		related_name='test_campaigns',
 	)
+	endpoint = models.ForeignKey(
+		'apis.Endpoint',
+		on_delete=models.SET_NULL,
+		null=True,
+		blank=True,
+		related_name='test_campaigns',
+	)
 	name = models.CharField(max_length=255)
 	test_type = models.CharField(max_length=20, choices=TestType.choices)
 	number_of_users = models.PositiveIntegerField()
 	duration = models.PositiveIntegerField(help_text='Duration in seconds')
+	spawn_rate = models.PositiveIntegerField(default=5, help_text='Number of users spawned per second')
+	csv_prefix = models.CharField(max_length=500, blank=True, null=True)
 	status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING)
 	started_at = models.DateTimeField(null=True, blank=True)
 	ended_at = models.DateTimeField(null=True, blank=True)
