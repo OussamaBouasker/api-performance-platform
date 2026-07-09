@@ -1,4 +1,8 @@
+import csv
+from io import StringIO
+
 from django.db.models import Avg, Count, Max, Q, Sum
+from django.http import HttpResponse
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -108,6 +112,155 @@ class DashboardCampaignDetailView(APIView):
                     'id': result.id,
                     'campaign_id': result.campaign_id,
                     'campaign_name': result.campaign.name,
+                    'success_rate': result.success_rate,
+                    'error_rate': result.error_rate,
+                    'avg_response_time': result.average_response_time,
+                    'min_response_time': result.min_response_time,
+                    'max_response_time': result.max_response_time,
+                    'requests_per_second': result.throughput,
+                    'total_requests': result.total_requests,
+                    'failed_requests': result.failed_requests,
+                    'created_at': result.created_at,
+                }
+            )
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class AIDatasetView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = ResultatTest.objects.filter(campaign__user=request.user).select_related(
+            'campaign', 'campaign__endpoint', 'campaign__api'
+        )
+
+        data = []
+        for result in queryset:
+            campaign = result.campaign
+            endpoint = campaign.endpoint
+            data.append(
+                {
+                    'result_id': result.id,
+                    'campaign_id': campaign.id,
+                    'campaign_name': campaign.name,
+                    'api_name': campaign.api.name if campaign.api else None,
+                    'endpoint_path': endpoint.path if endpoint else None,
+                    'endpoint_method': endpoint.method if endpoint else None,
+                    'success_rate': result.success_rate,
+                    'error_rate': result.error_rate,
+                    'avg_response_time': result.average_response_time,
+                    'min_response_time': result.min_response_time,
+                    'max_response_time': result.max_response_time,
+                    'requests_per_second': result.throughput,
+                    'total_requests': result.total_requests,
+                    'failed_requests': result.failed_requests,
+                    'created_at': result.created_at,
+                }
+            )
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class AIFeaturesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = ResultatTest.objects.filter(campaign__user=request.user)
+
+        data = [
+            {
+                'success_rate': result.success_rate,
+                'error_rate': result.error_rate,
+                'avg_response_time': result.average_response_time,
+                'min_response_time': result.min_response_time,
+                'max_response_time': result.max_response_time,
+                'requests_per_second': result.throughput,
+                'total_requests': result.total_requests,
+                'failed_requests': result.failed_requests,
+            }
+            for result in queryset
+        ]
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class AIExportCSVView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        queryset = ResultatTest.objects.filter(campaign__user=request.user).select_related(
+            'campaign', 'campaign__endpoint', 'campaign__api'
+        )
+
+        headers = [
+            'result_id',
+            'campaign_id',
+            'campaign_name',
+            'api_name',
+            'endpoint_path',
+            'endpoint_method',
+            'success_rate',
+            'error_rate',
+            'avg_response_time',
+            'min_response_time',
+            'max_response_time',
+            'requests_per_second',
+            'total_requests',
+            'failed_requests',
+            'created_at',
+        ]
+
+        csv_file = StringIO()
+        writer = csv.writer(csv_file)
+        writer.writerow(headers)
+
+        for result in queryset:
+            campaign = result.campaign
+            endpoint = campaign.endpoint
+            writer.writerow(
+                [
+                    result.id,
+                    campaign.id,
+                    campaign.name,
+                    campaign.api.name if campaign.api else None,
+                    endpoint.path if endpoint else None,
+                    endpoint.method if endpoint else None,
+                    result.success_rate,
+                    result.error_rate,
+                    result.average_response_time,
+                    result.min_response_time,
+                    result.max_response_time,
+                    result.throughput,
+                    result.total_requests,
+                    result.failed_requests,
+                    result.created_at,
+                ]
+            )
+
+        response = HttpResponse(csv_file.getvalue(), content_type='text/csv')
+        response['Content-Disposition'] = 'attachment; filename="ai_dataset.csv"'
+        return response
+
+
+class AdminAIDatasetView(APIView):
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def get(self, request):
+        queryset = ResultatTest.objects.all().select_related('campaign', 'campaign__endpoint', 'campaign__api')
+
+        data = []
+        for result in queryset:
+            campaign = result.campaign
+            endpoint = campaign.endpoint
+            data.append(
+                {
+                    'result_id': result.id,
+                    'campaign_id': campaign.id,
+                    'campaign_name': campaign.name,
+                    'api_name': campaign.api.name if campaign.api else None,
+                    'endpoint_path': endpoint.path if endpoint else None,
+                    'endpoint_method': endpoint.method if endpoint else None,
                     'success_rate': result.success_rate,
                     'error_rate': result.error_rate,
                     'avg_response_time': result.average_response_time,
