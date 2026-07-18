@@ -1,0 +1,38 @@
+<div class="container py-5 text-center">
+
+  <div *ngIf="isLoading">
+    <div class="spinner-border text-primary"></div>
+    <p class="mt-3">Vérification en cours...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+
+    <h2 *ngIf="isSuccess" class="text-success">
+      Email vérifié
+    </h2>
+
+    <h2 *ngIf="!isSuccess" class="text-danger">
+      Échec de la vérification
+    </h2>
+
+    <p>{{ message }}</p>
+
+    <!-- Si la vérification est réussie -->
+    <a
+      *ngIf="isSuccess"
+      routerLink="/login"
+      class="btn btn-primary mt-3">
+      Se connecter
+    </a>
+
+    <!-- Si la vérification échoue -->
+    <a
+      *ngIf="!isSuccess"
+      routerLink="/resend-verification"
+      class="btn btn-outline-primary mt-3">
+      Renvoyer l'email de vérification
+    </a>
+
+  </div>
+
+</div>

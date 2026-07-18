@@ -1,0 +1,295 @@
+<div class="auth-page">
+
+  <div class="auth-background-shape auth-shape-one"></div>
+  <div class="auth-background-shape auth-shape-two"></div>
+
+  <div class="auth-container">
+
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <i class="bi bi-speedometer2"></i>
+      </div>
+
+      <div>
+        <h1 class="auth-brand-title">
+          API Performance
+        </h1>
+
+        <p class="auth-brand-subtitle">
+          Intelligent API Analysis Platform
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-card">
+
+      <div class="auth-card-header">
+        <span class="auth-header-icon">
+          <i class="bi bi-box-arrow-in-right"></i>
+        </span>
+
+        <div>
+          <p class="auth-eyebrow">
+            Bienvenue
+          </p>
+
+          <h2>
+            Connexion à votre compte
+          </h2>
+
+          <p class="auth-description">
+            Accédez à vos APIs, campagnes de test et analyses de performance.
+          </p>
+        </div>
+      </div>
+
+      <div
+        *ngIf="errorMessage"
+        class="alert alert-danger d-flex align-items-start gap-2"
+        role="alert"
+      >
+        <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+
+        <span>
+          {{ errorMessage }}
+        </span>
+      </div>
+
+      <form
+        [formGroup]="loginForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+
+        <div class="mb-3">
+          <label
+            for="email"
+            class="form-label auth-label"
+          >
+            Adresse email
+          </label>
+
+          <div class="input-group auth-input-group">
+            <span class="input-group-text">
+              <i class="bi bi-envelope"></i>
+            </span>
+
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              formControlName="email"
+              placeholder="exemple@email.com"
+              autocomplete="email"
+              [class.is-invalid]="
+                emailControl?.invalid &&
+                emailControl?.touched
+              "
+            >
+          </div>
+
+          <div
+            class="text-danger small mt-1"
+            *ngIf="
+              emailControl?.touched &&
+              emailControl?.hasError('required')
+            "
+          >
+            L'adresse email est obligatoire.
+          </div>
+
+          <div
+            class="text-danger small mt-1"
+            *ngIf="
+              emailControl?.touched &&
+              emailControl?.hasError('email')
+            "
+          >
+            Entrez une adresse email valide.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center">
+            <label
+              for="password"
+              class="form-label auth-label"
+            >
+              Mot de passe
+            </label>
+
+            <a
+              routerLink="/forgot-password"
+              class="auth-link small"
+            >
+              Mot de passe oublié ?
+            </a>
+          </div>
+
+          <div class="input-group auth-input-group">
+            <span class="input-group-text">
+              <i class="bi bi-lock"></i>
+            </span>
+
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              class="form-control"
+              formControlName="password"
+              placeholder="Entrez votre mot de passe"
+              autocomplete="current-password"
+              [class.is-invalid]="
+                passwordControl?.invalid &&
+                passwordControl?.touched
+              "
+            >
+
+            <button
+              type="button"
+              class="btn password-toggle"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="
+                showPassword
+                  ? 'Masquer le mot de passe'
+                  : 'Afficher le mot de passe'
+              "
+            >
+              <i
+                class="bi"
+                [ngClass]="
+                  showPassword
+                    ? 'bi-eye-slash'
+                    : 'bi-eye'
+                "
+              ></i>
+            </button>
+          </div>
+
+          <div
+            class="text-danger small mt-1"
+            *ngIf="
+              passwordControl?.touched &&
+              passwordControl?.hasError('required')
+            "
+          >
+            Le mot de passe est obligatoire.
+          </div>
+
+          <div
+            class="text-danger small mt-1"
+            *ngIf="
+              passwordControl?.touched &&
+              passwordControl?.hasError('minlength')
+            "
+          >
+            Le mot de passe doit contenir au moins 6 caractères.
+          </div>
+        </div>
+
+        <div class="form-check mb-4">
+          <input
+            id="rememberMe"
+            class="form-check-input"
+            type="checkbox"
+            formControlName="rememberMe"
+          >
+
+          <label
+            class="form-check-label"
+            for="rememberMe"
+          >
+            Se souvenir de moi
+          </label>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary auth-submit-button w-100"
+          [disabled]="isLoading"
+        >
+          <span
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-2"
+            aria-hidden="true"
+          ></span>
+
+          <i
+            *ngIf="!isLoading"
+            class="bi bi-box-arrow-in-right me-2"
+          ></i>
+
+          {{ isLoading ? 'Connexion en cours...' : 'Se connecter' }}
+        </button>
+        <div class="text-center mt-3">
+
+  <small class="text-muted">
+    Vous n'avez pas reçu l'email de vérification ?
+  </small>
+
+  <br>
+
+  <a
+    routerLink="/resend-verification"
+    class="auth-link fw-semibold"
+  >
+    Renvoyer l'email de vérification
+  </a>
+
+</div>
+
+      </form>
+
+      <div class="auth-divider">
+        <span>ou</span>
+      </div>
+
+      <!-- <button
+        type="button"
+        class="btn auth-google-button w-100"
+        disabled
+      >
+        <i class="bi bi-google me-2"></i>
+        Continuer avec Google
+      </button> -->
+
+      <div class="google-login-section">
+
+  <div
+    #googleButton
+    class="google-button-container"
+  ></div>
+
+  <div
+    *ngIf="googleLoading"
+    class="google-loading"
+  >
+    <span
+      class="spinner-border spinner-border-sm me-2"
+      aria-hidden="true"
+    ></span>
+
+    Connexion avec Google...
+  </div>
+
+</div>
+
+      <p class="auth-footer-text">
+        Vous n'avez pas encore de compte ?
+
+        <a
+          routerLink="/register"
+          class="auth-link fw-semibold"
+        >
+          Créer un compte
+        </a>
+      </p>
+
+    </div>
+
+    <p class="auth-copyright">
+      © 2026 API Performance Platform
+    </p>
+
+  </div>
+
+</div>

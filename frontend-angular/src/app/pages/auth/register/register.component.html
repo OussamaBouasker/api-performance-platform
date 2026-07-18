@@ -1,0 +1,329 @@
+<div class="auth-page">
+
+  <div class="auth-background-shape auth-shape-one"></div>
+  <div class="auth-background-shape auth-shape-two"></div>
+
+  <div class="auth-container">
+
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <i class="bi bi-speedometer2"></i>
+      </div>
+
+      <div>
+        <h1 class="auth-brand-title">API Performance</h1>
+        <p class="auth-brand-subtitle">
+          Intelligent API Analysis Platform
+        </p>
+      </div>
+    </div>
+
+    <div class="auth-card">
+
+      <div class="auth-card-header">
+        <span class="auth-header-icon">
+          <i class="bi bi-person-plus"></i>
+        </span>
+
+        <div>
+          <p class="auth-eyebrow">Nouveau compte</p>
+          <h2>Créer votre compte</h2>
+          <p class="auth-description">
+            Commencez à tester et analyser vos APIs.
+          </p>
+        </div>
+      </div>
+
+      <div
+        *ngIf="errorMessage"
+        class="alert alert-danger"
+      >
+        {{ errorMessage }}
+      </div>
+
+      <div
+        *ngIf="successMessage"
+        class="alert alert-success"
+      >
+        {{ successMessage }}
+      </div>
+
+      <form
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+        novalidate
+      >
+
+        <div class="row g-3">
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="prenom">
+              Prénom
+            </label>
+
+            <input
+              id="prenom"
+              type="text"
+              class="form-control"
+              formControlName="prenom"
+              placeholder="Votre prénom"
+              [class.is-invalid]="
+                prenomControl?.invalid &&
+                prenomControl?.touched
+              "
+            >
+
+            <div class="invalid-feedback">
+              Le prénom est obligatoire.
+            </div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label" for="nom">
+              Nom
+            </label>
+
+            <input
+              id="nom"
+              type="text"
+              class="form-control"
+              formControlName="nom"
+              placeholder="Votre nom"
+              [class.is-invalid]="
+                nomControl?.invalid &&
+                nomControl?.touched
+              "
+            >
+
+            <div class="invalid-feedback">
+              Le nom est obligatoire.
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="username">
+              Nom d’utilisateur
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-person"></i>
+              </span>
+
+              <input
+                id="username"
+                type="text"
+                class="form-control"
+                formControlName="username"
+                placeholder="Nom d’utilisateur"
+                [class.is-invalid]="
+                  usernameControl?.invalid &&
+                  usernameControl?.touched
+                "
+              >
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                usernameControl?.touched &&
+                usernameControl?.hasError('required')
+              "
+            >
+              Le nom d’utilisateur est obligatoire.
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                usernameControl?.touched &&
+                usernameControl?.hasError('minlength')
+              "
+            >
+              Minimum 3 caractères.
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="email">
+              Adresse email
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-envelope"></i>
+              </span>
+
+              <input
+                id="email"
+                type="email"
+                class="form-control"
+                formControlName="email"
+                placeholder="exemple@email.com"
+                [class.is-invalid]="
+                  emailControl?.invalid &&
+                  emailControl?.touched
+                "
+              >
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                emailControl?.touched &&
+                emailControl?.hasError('required')
+              "
+            >
+              L’adresse email est obligatoire.
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                emailControl?.touched &&
+                emailControl?.hasError('email')
+              "
+            >
+              Entrez une adresse email valide.
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="password">
+              Mot de passe
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-lock"></i>
+              </span>
+
+              <input
+                id="password"
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-control"
+                formControlName="password"
+                placeholder="Minimum 8 caractères"
+                [class.is-invalid]="
+                  passwordControl?.invalid &&
+                  passwordControl?.touched
+                "
+              >
+
+              <button
+                type="button"
+                class="btn password-toggle"
+                (click)="togglePassword()"
+              >
+                <i
+                  class="bi"
+                  [ngClass]="
+                    showPassword
+                      ? 'bi-eye-slash'
+                      : 'bi-eye'
+                  "
+                ></i>
+              </button>
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                passwordControl?.touched &&
+                passwordControl?.hasError('required')
+              "
+            >
+              Le mot de passe est obligatoire.
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                passwordControl?.touched &&
+                passwordControl?.hasError('minlength')
+              "
+            >
+              Minimum 8 caractères.
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="password2">
+              Confirmation du mot de passe
+            </label>
+
+            <div class="input-group">
+              <span class="input-group-text">
+                <i class="bi bi-lock-fill"></i>
+              </span>
+
+              <input
+                id="password2"
+                [type]="showPassword2 ? 'text' : 'password'"
+                class="form-control"
+                formControlName="password2"
+                placeholder="Confirmez votre mot de passe"
+                [class.is-invalid]="
+                  password2Control?.touched &&
+                  (
+                    password2Control?.invalid ||
+                    registerForm.hasError('passwordsMismatch')
+                  )
+                "
+              >
+
+              <button
+                type="button"
+                class="btn password-toggle"
+                (click)="togglePassword2()"
+              >
+                <i
+                  class="bi"
+                  [ngClass]="
+                    showPassword2
+                      ? 'bi-eye-slash'
+                      : 'bi-eye'
+                  "
+                ></i>
+              </button>
+            </div>
+
+            <div
+              class="text-danger small mt-1"
+              *ngIf="
+                password2Control?.touched &&
+                registerForm.hasError('passwordsMismatch')
+              "
+            >
+              Les mots de passe ne correspondent pas.
+            </div>
+          </div>
+
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary w-100 mt-4"
+          [disabled]="isLoading"
+        >
+          <span
+            *ngIf="isLoading"
+            class="spinner-border spinner-border-sm me-2"
+          ></span>
+
+          {{ isLoading ? 'Création en cours...' : 'Créer mon compte' }}
+        </button>
+
+      </form>
+
+      <p class="auth-footer-text">
+        Vous avez déjà un compte ?
+        <a routerLink="/login" class="auth-link fw-semibold">
+          Se connecter
+        </a>
+      </p>
+
+    </div>
+
+  </div>
+</div>

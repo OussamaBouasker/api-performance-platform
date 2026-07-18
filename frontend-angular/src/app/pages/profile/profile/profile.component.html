@@ -1,0 +1,140 @@
+<div class="profile-page">
+
+  <div class="profile-header">
+    <div>
+      <h2>Mon profil</h2>
+
+      <p>
+        Consultez les informations associées à votre compte.
+      </p>
+    </div>
+  </div>
+
+  <div
+    *ngIf="isLoading"
+    class="profile-card loading-container"
+  >
+    <div
+      class="spinner-border text-primary"
+      role="status"
+    >
+      <span class="visually-hidden">
+        Chargement...
+      </span>
+    </div>
+
+    <p>Chargement du profil...</p>
+  </div>
+
+  <div
+    *ngIf="errorMessage && !isLoading"
+    class="alert alert-danger"
+  >
+    {{ errorMessage }}
+  </div>
+
+  <div
+    *ngIf="user && !isLoading"
+    class="profile-card"
+  >
+
+    <div class="profile-summary">
+
+<div class="profile-avatar">
+  {{ user.prenom.charAt(0) }}
+  {{ user.nom.charAt(0) }}
+</div>
+
+      <div class="profile-summary-content">
+
+        <h3>
+          {{ user.prenom }} {{ user.nom }}
+        </h3>
+
+        <p>
+          {{ user.email }}
+        </p>
+
+        <span class="role-badge">
+          {{ user.role }}
+        </span>
+
+      </div>
+
+    </div>
+
+    <hr>
+
+    <div class="profile-information">
+
+      <div class="information-item">
+        <span class="information-label">
+          Nom d'utilisateur
+        </span>
+
+        <span class="information-value">
+          {{ user.username || 'Non renseigné' }}
+        </span>
+      </div>
+
+      <div class="information-item">
+        <span class="information-label">
+          Email vérifié
+        </span>
+
+        <span
+          class="status-badge"
+          [class.status-success]="user.is_email_verified"
+          [class.status-danger]="!user.is_email_verified"
+        >
+          {{ user.is_email_verified ? 'Oui' : 'Non' }}
+        </span>
+      </div>
+
+      <div class="information-item">
+        <span class="information-label">
+          État du compte
+        </span>
+
+        <span
+          class="status-badge"
+          [class.status-success]="user.is_active"
+          [class.status-danger]="!user.is_active"
+        >
+          {{ user.is_active ? 'Actif' : 'Inactif' }}
+        </span>
+      </div>
+
+      <div class="information-item">
+        <span class="information-label">
+          Date de création
+        </span>
+
+        <span class="information-value">
+          {{ user.created_at | date:'dd/MM/yyyy à HH:mm' }}
+        </span>
+      </div>
+
+    </div>
+
+    <div class="profile-actions">
+
+      <a
+        routerLink="/edit-profile"
+        class="btn btn-primary"
+      >
+        Modifier mes informations
+      </a>
+
+      <a
+        routerLink="/change-password"
+        class="btn btn-outline-secondary"
+      >
+        Changer le mot de passe
+      </a>
+
+    </div>
+
+  </div>
+
+</div>

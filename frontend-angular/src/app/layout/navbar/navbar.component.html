@@ -1,0 +1,152 @@
+<nav class="navbar admin-navbar navbar-expand bg-white">
+  <div class="container-fluid px-3 px-lg-4">
+
+    <!-- Sidebar Toggle -->
+    <button
+      class="sidebar-toggle"
+      type="button"
+      data-sidebar-toggle
+      aria-controls="adminSidebar"
+      aria-expanded="true"
+      aria-label="Toggle sidebar">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- Search -->
+    <form
+      class="d-none d-md-flex ms-3 flex-grow-1"
+      role="search"
+      (submit)="$event.preventDefault()">
+
+      <input
+        class="form-control search-input"
+        type="search"
+        placeholder="Search APIs, campaigns..."
+        aria-label="Search">
+    </form>
+
+    <div class="navbar-actions ms-auto">
+
+      <!-- Theme -->
+      <button
+        class="icon-button theme-toggle"
+        type="button"
+        data-theme-toggle
+        aria-label="Change theme"
+        title="Change theme">
+
+        <i
+          class="bi bi-moon-stars"
+          data-theme-icon
+          aria-hidden="true">
+        </i>
+
+      </button>
+
+      <!-- User -->
+      <div class="dropdown">
+
+        <button
+          class="profile-button dropdown-toggle"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false">
+
+          <span class="navbar-avatar">
+            {{ initials }}
+          </span>
+
+          <span class="profile-name d-none d-sm-inline">
+            {{ displayName }}
+          </span>
+
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+
+<li class="px-3 py-3">
+
+    <div class="fw-semibold">
+        {{ displayName }}
+    </div>
+
+    <small class="text-muted d-block">
+        {{ currentUser?.email }}
+    </small>
+
+    <small class="badge bg-primary mt-2">
+        {{ currentUser?.role }}
+    </small>
+
+</li>
+
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+
+          <li>
+
+            <a
+              class="dropdown-item"
+              routerLink="/profile">
+
+              <i class="bi bi-person me-2"></i>
+
+              My Profile
+
+            </a>
+
+          </li>
+
+          <li>
+
+            <a
+              class="dropdown-item"
+              routerLink="/change-password">
+
+              <i class="bi bi-shield-lock me-2"></i>
+
+              Change Password
+
+            </a>
+
+          </li>
+
+          <li>
+            <hr class="dropdown-divider">
+          </li>
+
+          <li>
+
+            <button
+              type="button"
+              class="dropdown-item text-danger"
+              (click)="logout()"
+              [disabled]="isLoggingOut">
+
+              <span
+                *ngIf="isLoggingOut"
+                class="spinner-border spinner-border-sm me-2">
+              </span>
+
+              <i
+                *ngIf="!isLoggingOut"
+                class="bi bi-box-arrow-right me-2">
+              </i>
+
+              {{ isLoggingOut ? 'Signing out...' : 'Sign out' }}
+
+            </button>
+
+          </li>
+
+        </ul>
+
+      </div>
+
+    </div>
+
+  </div>
+</nav>
