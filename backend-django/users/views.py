@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError, InvalidToken
+from .serializers import GoogleAuthSerializer
 
 from .models import CustomUser as User
 from .permissions import IsAdmin, IsAdminOrSelf
@@ -123,24 +124,56 @@ class LoginAPIView(APIView):
         )
 
 
+# class GoogleAuthAPIView(APIView):
+#     permission_classes = [AllowAny]
+
+#     def post(self, request):
+#         serializer = LoginSerializer(data=request.data) if False else None
+#         # use dedicated Google serializer to validate input
+
+#         # serializer = GoogleAuthSerializer(data=request.data)
+#         serializer.is_valid(raise_exception=True)
+#         id_token = serializer.validated_data['id_token']
+
+#         try:
+#             user, created = google_authenticate_or_create(id_token, request=request)
+#         except ValueError as exc:
+#             return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+
+#         refresh = RefreshToken.for_user(user)
+#         return Response(
+#             {
+#                 'access': str(refresh.access_token),
+#                 'refresh': str(refresh),
+#                 'user': UserSerializer(user).data,
+#             },
+#             status=status.HTTP_200_OK,
+#         )
+
 class GoogleAuthAPIView(APIView):
     permission_classes = [AllowAny]
 
     def post(self, request):
-        serializer = LoginSerializer(data=request.data) if False else None
-        # use dedicated Google serializer to validate input
-        from .serializers import GoogleAuthSerializer
-
-        serializer = GoogleAuthSerializer(data=request.data)
+        serializer = GoogleAuthSerializer(
+            data=request.data
+        )
         serializer.is_valid(raise_exception=True)
+
         id_token = serializer.validated_data['id_token']
 
         try:
-            user, created = google_authenticate_or_create(id_token, request=request)
+            user, created = google_authenticate_or_create(
+                id_token,
+                request=request
+            )
         except ValueError as exc:
-            return Response({'detail': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+            return Response(
+                {'detail': str(exc)},
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         refresh = RefreshToken.for_user(user)
+
         return Response(
             {
                 'access': str(refresh.access_token),
@@ -178,22 +211,47 @@ class UpdateProfileAPIView(APIView):
         return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
 
 
+# class ChangePasswordAPIView(APIView):
+#     permission_classes = [IsAuthenticated]
+
+#     def post(self, request):
+#         serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+#         serializer.is_valid(raise_exception=True)
+#         user = request.user
+#         old_password = serializer.validated_data['old_password']
+#         new_password = serializer.validated_data['new_password']
+
+#         if not user.check_password(old_password):
+#             return Response({'old_password': 'Wrong password.'}, status=status.HTTP_400_BAD_REQUEST)
+
+#         user.set_password(new_password)
+#         user.save()
+#         return Response({'detail': 'Password changed successfully.'}, status=status.HTTP_200_OK)
+
 class ChangePasswordAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        serializer = ChangePasswordSerializer(data=request.data, context={'request': request})
+        serializer = ChangePasswordSerializer(
+            data=request.data,
+            context={'request': request}
+        )
+
         serializer.is_valid(raise_exception=True)
+
         user = request.user
-        old_password = serializer.validated_data['old_password']
-        new_password = serializer.validated_data['new_password']
+        user.set_password(
+            serializer.validated_data['new_password']
+        )
+        user.save(update_fields=['password'])
 
-        if not user.check_password(old_password):
-            return Response({'old_password': 'Wrong password.'}, status=status.HTTP_400_BAD_REQUEST)
-
-        user.set_password(new_password)
-        user.save()
-        return Response({'detail': 'Password changed successfully.'}, status=status.HTTP_200_OK)
+        return Response(
+            {
+                'detail':
+                    'Mot de passe modifié avec succès.'
+            },
+            status=status.HTTP_200_OK
+        )
 
 
 class AdminUserListAPIView(APIView):
