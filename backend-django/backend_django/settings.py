@@ -29,7 +29,12 @@ SECRET_KEY = 'django-insecure--whv%b1_b)zu8tbvd52at&=)an2g7!*ev)9i4d$^3aqh@ue0@4
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+SECURE_CROSS_ORIGIN_OPENER_POLICY = None
+
+
+ALLOWED_HOSTS = [
+    '*',
+]
 
 
 # Application definition
@@ -147,13 +152,19 @@ REST_FRAMEWORK = {
     ),
 }
 
+from datetime import timedelta
+
 SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': True,
-    'ACCESS_TOKEN_LIFETIME': timedelta(hours=1),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    
+    # 🕒 Modifie ici : passe de hours=1 à days=7 (ou days=30)
+    'ACCESS_TOKEN_LIFETIME': timedelta(days=7),
+    
+    # Allonge aussi le refresh token pour être tranquille
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=30),
 }
 
 
@@ -198,3 +209,4 @@ FRONTEND_URL = os.getenv(
     'FRONTEND_URL',
     'http://localhost:4200',
 ) 
+

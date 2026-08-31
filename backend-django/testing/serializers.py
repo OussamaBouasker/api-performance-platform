@@ -94,6 +94,10 @@ class ResultatTestSerializer(serializers.ModelSerializer):
             'throughput',
             'total_requests',
             'failed_requests',
+            'failure_reason',  # for errors
+            'ai_report',          # <-- Ajouté ici
+            'ai_recommendation',  # <-- Ajouté ici
+            'is_anomaly',           # <--- Assure-toi qu'il est bien listé ici
             'created_at',
             'updated_at',
         ]

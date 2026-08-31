@@ -96,3 +96,43 @@ class EndpointViewSet(viewsets.ModelViewSet):
 
             raise PermissionDenied('You can only create endpoints for your own APIs.')
         serializer.save()
+
+
+
+from django.http import JsonResponse
+from testing.models import ResultatTest
+
+def api_performance_timeline(request, api_id=None):
+    # Si un ID d'API est fourni dans l'URL, on filtre les tests liés à cette API spécifique
+    if api_id:
+        tests = list(ResultatTest.objects.filter(campaign__api_id=api_id).order_by('-created_at')[:30])
+    else:
+        tests = list(ResultatTest.objects.all().order_by('-created_at')[:30])
+    
+    tests.reverse()
+
+    labels = [t.created_at.strftime("%Y-%m-%d %H:%M:%S") for t in tests]
+    response_times = [float(t.average_response_time) for t in tests]
+    success_rates = [float(t.success_rate) for t in tests]
+    requests_per_sec = [float(t.throughput) for t in tests]
+
+    return JsonResponse({
+        "labels": labels,
+        "response_times": response_times,
+        "success_rates": success_rates,
+        "requests_per_second": requests_per_sec
+    })
+
+
+
+def api_performance_specific_timeline(request, api_id):
+    # On filtre les tests de campagne associés à cet api_id précis
+    tests = list(ResultatTest.objects.filter(campaign__api_id=api_id).order_by('-created_at')[:30])
+    tests.reverse()
+
+    return JsonResponse({
+        "labels": [t.created_at.strftime("%Y-%m-%d %H:%M:%S") for t in tests],
+        "response_times": [float(t.average_response_time) for t in tests],
+        "success_rates": [float(t.success_rate) for t in tests],
+        "requests_per_second": [float(t.throughput) for t in tests]
+    })

@@ -325,3 +325,38 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
 
 
 
+# serializers.py
+from rest_framework import serializers
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+class UserDashboardSerializer(serializers.ModelSerializer):
+    auth_provider = serializers.SerializerMethodField()
+    full_name = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = [
+            'id',
+            'username',
+            'email',
+            'nom',
+            'prenom',
+            'full_name',
+            'role',
+            'is_email_verified',
+            'auth_provider',
+            'api_calls_count',
+            'created_at',
+            'last_login',
+        ]
+        read_only_fields = fields
+
+    def get_full_name(self, obj):
+        return obj.get_full_name()
+
+    def get_auth_provider(self, obj):
+        return "Google" if not obj.has_usable_password() else "Password"
+
+

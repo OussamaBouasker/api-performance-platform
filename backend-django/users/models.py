@@ -46,6 +46,8 @@ class CustomUser(AbstractUser):
     created_at = models.DateTimeField('dateCreation', auto_now_add=True)
     updated_at = models.DateTimeField('updated_at', auto_now=True)
 
+    api_calls_count = models.PositiveIntegerField(default=0)
+
     objects = CustomUserManager()
 
     USERNAME_FIELD = 'email'

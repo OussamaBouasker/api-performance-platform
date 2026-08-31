@@ -15,6 +15,7 @@ from .views import (
     VerifyEmailAPIView,
     UpdateProfileAPIView,
     GoogleAuthAPIView,
+    UserDashboardAPIView,
 )
 
 urlpatterns = [
@@ -32,4 +33,6 @@ urlpatterns = [
     path('google/', GoogleAuthAPIView.as_view(), name='auth-google'),
     path('users/', AdminUserListAPIView.as_view(), name='auth-user-list'),
     path('users/<int:pk>/', AdminUserDetailAPIView.as_view(), name='auth-user-detail'),
+
+    path('dashboard/user/', UserDashboardAPIView.as_view(), name='user-dashboard'),
 ]

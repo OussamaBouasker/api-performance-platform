@@ -305,3 +305,167 @@ class AdminUserDetailAPIView(APIView):
         self.check_object_permissions(request, user)
         user.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from django.db.models import Avg, Count
+
+# Importe tes modèles (ajuste le chemin d'import selon la structure de tes apps)
+from apis.models import Api
+from testing.models import CampagneTest, ResultatTest
+
+
+class UserDashboardAPIView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        # 1. Nombre total d'APIs de l'utilisateur (ou toutes si ADMIN)
+        if user.role == user.Role.ADMIN:
+            total_apis = Api.objects.count()
+            user_campaigns = CampagneTest.objects.all()
+            user_results = ResultatTest.objects.all()
+        else:
+            total_apis = Api.objects.filter(user=user).count()
+            user_campaigns = CampagneTest.objects.filter(user=user)
+            user_results = ResultatTest.objects.filter(campaign__user=user)
+
+        # 2. Nombre total de tests exécutés (campagnes terminées ou résultats générés)
+        total_tests = user_results.count()
+
+        # 3. Taux de succès moyen calculé à partir de ResultatTest
+        avg_success = user_results.aggregate(Avg('success_rate'))['success_rate__avg']
+        success_rate = round(avg_success, 1) if avg_success is not None else 0.0
+
+        # Données réelles calculées
+        data = {
+            "total_apis": total_apis,
+            "total_tests": total_tests,
+            "success_rate": success_rate,
+            "anomalies_count": 0  # Réservé pour le modèle IA ultérieur
+        }
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+
+# from datetime import timedelta
+# from django.utils import timezone
+# from django.db.models import Avg
+# from rest_framework.views import APIView
+# from rest_framework.response import Response
+# from apis.models import Api
+# from testing.models import CampagneTest, ResultatTest
+
+# class UserDashboardView(APIView): # Ou le nom de votre classe actuelle
+#     def get(self, request):
+#         # 1. Vos données existantes pour les cartes du haut
+#         total_apis = Api.objects.count()
+#         total_tests = CampagneTest.objects.count()
+        
+#         completed_tests = ResultatTest.objects.count()
+#         successful_results = ResultatTest.objects.filter(success_rate__gte=95.0).count()
+#         success_rate = round((successful_results / completed_tests * 100), 1) if completed_tests > 0 else 0
+        
+#         anomalies_count = ResultatTest.objects.filter(is_anomaly=True).count()
+
+#         # 2. Génération des données pour le graphique (les 7 derniers jours)
+#         labels = []
+#         values = []
+        
+#         today = timezone.now().date()
+#         for i in range(6, -1, -1):
+#             day = today - timedelta(days=i)
+#             day_label = day.strftime('%a') # 'Lun', 'Mar', etc.
+            
+#             # Moyenne du temps de réponse pour ce jour-là
+#             avg_time = ResultatTest.objects.filter(
+#                 created_at__date=day
+#             ).aggregate(Avg('average_response_time'))['average_response_time__avg'] or 0
+            
+#             labels.append(day_label)
+#             values.append(round(avg_time, 2))
+
+#         # 3. Réponse JSON unifiée (Cartes + Graphique)
+#         data = {
+#             "total_apis": total_apis,
+#             "total_tests": total_tests,
+#             "success_rate": success_rate,
+#             "anomalies_count": anomalies_count,
+#             "chart_data": {
+#                 "labels": labels,
+#                 "values": values
+#             }
+#         }
+        
+#         return Response(data)
+
+
+
+from datetime import timedelta
+from django.utils import timezone
+from django.db.models import Avg
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import permissions
+from apis.models import Api
+from testing.models import CampagneTest, ResultatTest
+
+class UserDashboardAPIView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        user = request.user
+
+        # 1. Filtrage selon le rôle (Admin voit tout, Utilisateur voit ses propres données)
+        if user.role == user.Role.ADMIN:
+            total_apis = Api.objects.count()
+            user_campaigns = CampagneTest.objects.all()
+            user_results = ResultatTest.objects.all()
+        else:
+            total_apis = Api.objects.filter(user=user).count()
+            user_campaigns = CampagneTest.objects.filter(user=user)
+            user_results = ResultatTest.objects.filter(campaign__user=user)
+
+        # 2. Calculs des métriques globales
+        total_tests = user_results.count()
+        
+        completed_tests = user_results.count()
+        successful_results = user_results.filter(success_rate__gte=95.0).count()
+        success_rate = round((successful_results / completed_tests * 100), 1) if completed_tests > 0 else 0.0
+        
+        # Filtrage sécurisé des anomalies pour l'utilisateur connecté
+        anomalies_count = user_results.filter(is_anomaly=True).count()
+
+        # 3. Génération des données pour le graphique (les 7 derniers jours)
+        labels = []
+        values = []
+        
+        today = timezone.now().date()
+        for i in range(6, -1, -1):
+            day = today - timedelta(days=i)
+            day_label = day.strftime('%a')  # 'Mon', 'Tue', etc.
+            
+            avg_time = user_results.filter(
+                created_at__date=day
+            ).aggregate(Avg('average_response_time'))['average_response_time__avg'] or 0
+            
+            labels.append(day_label)
+            values.append(round(avg_time, 2))
+
+        # 4. Réponse JSON unifiée
+        data = {
+            "total_apis": total_apis,
+            "total_tests": total_tests,
+            "success_rate": success_rate,
+            "anomalies_count": anomalies_count,
+            "chart_data": {
+                "labels": labels,
+                "values": values
+            }
+        }
+        
+        return Response(data, status=status.HTTP_200_OK)
