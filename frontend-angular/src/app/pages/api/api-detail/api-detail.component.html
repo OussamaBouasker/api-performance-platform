@@ -1,0 +1,71 @@
+<div class="container-fluid p-4" *ngIf="api">
+  <!-- Top Bar -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h2 class="h4 fw-bold mb-1">{{ api.name }}</h2>
+      <span class="badge text-bg-success">{{ api.status }}</span>
+      <code class="ms-2 text-muted">{{ api.base_url }}</code>
+    </div>
+    <button routerLink="/apis" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i> Back to List
+    </button>
+  </div>
+
+  <!-- Stepper Header Navigation -->
+  <ul class="nav nav-pills nav-fill mb-4 bg-light p-2 rounded border">
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="step === 1" (click)="step = 1">
+        <i class="bi bi-diagram-2 me-2"></i> 1. Endpoints
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="step === 2" (click)="step = 2">
+        <i class="bi bi-shield-lock me-2"></i> 2. Auth Config
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" [class.active]="step === 3" (click)="step = 3">
+        <i class="bi bi-speedometer2 me-2"></i> 3. Test Campaign
+      </button>
+    </li>
+  </ul>
+
+  <!-- Stepper Body -->
+  <div [ngSwitch]="step">
+    <!-- STEP 1 : Endpoints -->
+    <div *ngSwitchCase="1">
+      <!-- <app-endpoint-list [apiId]="api.id"></app-endpoint-list> -->
+       <app-endpoint-list *ngIf="api?.id" [apiId]="api!.id"></app-endpoint-list>
+      <div class="d-flex justify-content-end mt-3">
+        <button class="btn btn-primary btn-sm" (click)="step = 2">
+          Next: Auth Config <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2 : Auth Config -->
+    <div *ngSwitchCase="2">
+      <!-- <app-api-auth-config [apiId]="api.id"></app-api-auth-config> -->
+       <app-api-auth-config *ngIf="api?.id" [apiId]="api!.id"></app-api-auth-config>
+      <div class="d-flex justify-content-between mt-3">
+        <button class="btn btn-outline-secondary btn-sm" (click)="step = 1">
+          <i class="bi bi-arrow-left me-1"></i> Back to Endpoints
+        </button>
+        <button class="btn btn-primary btn-sm" (click)="step = 3">
+          Next: Test Campaign <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3 : Campaign Execution -->
+    <div *ngSwitchCase="3">
+      <!-- <app-test-campaign [apiId]="api.id"></app-test-campaign> -->
+       <app-test-campaign *ngIf="api?.id" [apiId]="api!.id"></app-test-campaign>
+      <div class="d-flex justify-content-start mt-3">
+        <button class="btn btn-outline-secondary btn-sm" (click)="step = 2">
+          <i class="bi bi-arrow-left me-1"></i> Back to Auth Config
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

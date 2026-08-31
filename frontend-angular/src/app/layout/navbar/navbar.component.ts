@@ -13,6 +13,8 @@ import { User } from '../../core/models/user.model';
 })
 export class NavbarComponent {
 
+  
+
   currentUser: User | null;
   isLoggingOut = false;
 

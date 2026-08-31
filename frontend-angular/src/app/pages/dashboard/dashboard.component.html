@@ -1,91 +1,119 @@
 <div class="container-fluid px-3 px-lg-4 py-4">
-  <div class="page-heading">
-    <div class="page-heading-copy">
-      <span class="page-icon">
+  <!-- En-tête de page -->
+  <div class="page-heading mb-4">
+    <div class="page-heading-copy d-flex align-items-center gap-3">
+      <span class="page-icon p-3 bg-primary bg-opacity-10 text-primary rounded-3 fs-4">
         <i class="bi bi-speedometer2"></i>
       </span>
-
       <div>
-        <p class="eyebrow mb-1">Overview</p>
-        <h1 class="h3 mb-1">Dashboard</h1>
+        <p class="eyebrow text-uppercase text-muted fw-bold small mb-1">Overview</p>
+        <h1 class="h3 fw-bold mb-1">Dashboard</h1>
         <p class="text-muted mb-0">
-          Bienvenue dans API Performance Platform.
+          Bienvenue sur votre plateforme intelligente de test et d'analyse de performance d'API.
         </p>
       </div>
     </div>
   </div>
 
-  <section class="row g-3 mt-1">
+  <!-- Indicateur de chargement -->
+  <div *ngIf="loading" class="d-flex justify-content-center align-items-center py-5">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Chargement...</span>
+    </div>
+  </div>
+
+  <!-- Cartes de métriques -->
+  <section *ngIf="!loading" class="row g-4 mb-4">
+    
+    <!-- APIs -->
     <div class="col-12 col-sm-6 col-xl-3">
-      <article class="metric-card metric-primary">
-        <div class="metric-top">
-          <span class="metric-label">APIs</span>
-
-          <span class="metric-icon">
-            <i class="bi bi-diagram-3"></i>
-          </span>
+      <div class="card border-0 shadow-sm border-start border-primary border-4 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted fw-semibold small">APIs</span>
+            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded">
+              <i class="bi bi-diagram-3 fs-5"></i>
+            </div>
+          </div>
+          <h2 class="fw-bold mb-1">{{ stats.total_apis }}</h2>
+          <p class="text-muted small mb-0">APIs enregistrées</p>
         </div>
-
-        <div class="metric-value">0</div>
-
-        <div class="metric-meta">
-          <span>APIs enregistrées</span>
-        </div>
-      </article>
+      </div>
     </div>
 
+    <!-- Tests -->
     <div class="col-12 col-sm-6 col-xl-3">
-      <article class="metric-card metric-success">
-        <div class="metric-top">
-          <span class="metric-label">Tests</span>
-
-          <span class="metric-icon">
-            <i class="bi bi-play-circle"></i>
-          </span>
+      <div class="card border-0 shadow-sm border-start border-success border-4 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted fw-semibold small">TESTS</span>
+            <div class="p-2 bg-success bg-opacity-10 text-success rounded">
+              <i class="bi bi-play-circle fs-5"></i>
+            </div>
+          </div>
+          <h2 class="fw-bold mb-1">{{ stats.total_tests }}</h2>
+          <p class="text-muted small mb-0">Tests exécutés</p>
         </div>
-
-        <div class="metric-value">0</div>
-
-        <div class="metric-meta">
-          <span>Tests exécutés</span>
-        </div>
-      </article>
+      </div>
     </div>
 
+    <!-- Succès -->
     <div class="col-12 col-sm-6 col-xl-3">
-      <article class="metric-card metric-warning">
-        <div class="metric-top">
-          <span class="metric-label">Succès</span>
-
-          <span class="metric-icon">
-            <i class="bi bi-check-circle"></i>
-          </span>
+      <div class="card border-0 shadow-sm border-start border-warning border-4 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted fw-semibold small">SUCCÈS</span>
+            <div class="p-2 bg-warning bg-opacity-10 text-warning rounded">
+              <i class="bi bi-check-circle fs-5"></i>
+            </div>
+          </div>
+          <h2 class="fw-bold mb-1">{{ stats.success_rate }}%</h2>
+          <p class="text-muted small mb-0">Taux de réussite global</p>
         </div>
-
-        <div class="metric-value">0%</div>
-
-        <div class="metric-meta">
-          <span>Taux de réussite</span>
-        </div>
-      </article>
+      </div>
     </div>
 
+    <!-- Anomalies -->
     <div class="col-12 col-sm-6 col-xl-3">
-      <article class="metric-card metric-danger">
-        <div class="metric-top">
-          <span class="metric-label">Anomalies</span>
-
-          <span class="metric-icon">
-            <i class="bi bi-exclamation-triangle"></i>
-          </span>
+      <div class="card border-0 shadow-sm border-start border-danger border-4 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-muted fw-semibold small">ANOMALIES</span>
+            <div class="p-2 bg-danger bg-opacity-10 text-danger rounded">
+              <i class="bi bi-exclamation-triangle fs-5"></i>
+            </div>
+          </div>
+          <h2 class="fw-bold mb-1">{{ stats.anomalies_count }}</h2>
+          <p class="text-muted small mb-0">Anomalies détectées</p>
         </div>
-
-        <div class="metric-value">0</div>
-
-        <div class="metric-meta">
-          <span>Anomalies détectées</span>
-        </div>
-      </article>
+      </div>
     </div>
+
   </section>
+
+  <!-- Section additionnelle : État du système / Raccourcis rapides -->
+  <div *ngIf="!loading" class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card border-0 shadow-sm p-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-success me-2"></i>État de l'infrastructure AIOps</h5>
+        <p class="text-muted small">
+          Les services de détection d'anomalies (modèle Machine Forest/Random Forest) et les agents d'analyse n8n fonctionnent de manière optimale. Aucune latence anormale signalée sur le broker.
+        </p>
+        <div class="d-flex gap-3 mt-3">
+          <a routerLink="/apis" class="btn btn-outline-primary btn-sm">Gérer mes APIs</a>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm p-4 bg-primary text-white">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightbulb me-2"></i>Astuce Pro</h5>
+        <p class="small mb-0 opacity-75">
+          Pensez à configurer les seuils d'authentification Bearer Token avant de lancer des campagnes de charge lourdes pour éviter les erreurs 401.
+        </p>
+      </div>
+    </div>
+  </div>
 </div>
+<app-performance-dashboard></app-performance-dashboard>
+

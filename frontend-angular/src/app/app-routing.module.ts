@@ -18,6 +18,10 @@ import { ForgotPasswordComponent } from './pages/auth/forgot-password/forgot-pas
 import { guestGuard } from './core/guards/guest.guard';
 import { EditProfileComponent } from './pages/profile/edit-profile/edit-profile.component';
 
+
+import { ApiListComponent } from './pages/api/api-list/api-list.component';
+import { ApiFormComponent } from './pages/api/api-form/api-form.component';
+import { ApiDetailComponent } from './pages/api/api-detail/api-detail.component';
 const routes: Routes = [
   {
     path: 'login',
@@ -47,7 +51,7 @@ const routes: Routes = [
     component: ResetPasswordComponent,
     canActivate: [guestGuard]
   },
-  
+
   {
     path: '',
     component: LayoutComponent,
@@ -57,19 +61,37 @@ const routes: Routes = [
         path: 'dashboard',
         component: DashboardComponent
       },
+
       {
-  path: 'edit-profile',
-  component: EditProfileComponent
+        path: 'edit-profile',
+        component: EditProfileComponent
+      },
+      {
+        path: 'profile',
+        component: ProfileComponent
+      },
+      {
+        path: 'change-password',
+        component: ChangePasswordComponent
+      },
+
+      {
+    path: 'apis',
+    component: ApiListComponent
 },
-          {
-      path: 'profile',
-      component: ProfileComponent
-    },
-    {
-      path: 'change-password',
-      component: ChangePasswordComponent
-    },
-    
+{
+    path: 'apis/new',
+    component: ApiFormComponent
+},
+{
+    path: 'apis/:id',
+    component: ApiDetailComponent
+},
+{
+    path: 'apis/edit/:id',
+    component: ApiFormComponent
+},
+
       {
         path: '',
         redirectTo: 'dashboard',
@@ -77,10 +99,12 @@ const routes: Routes = [
       }
     ]
   },
+
   {
     path: '**',
     redirectTo: 'dashboard'
   }
+
 ];
 
 @NgModule({
@@ -91,4 +115,4 @@ const routes: Routes = [
     RouterModule
   ]
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

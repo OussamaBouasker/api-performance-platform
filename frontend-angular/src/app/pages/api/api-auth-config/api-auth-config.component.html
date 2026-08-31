@@ -1,0 +1,96 @@
+<div class="card border-0 shadow-sm p-4">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="h6 mb-0 fw-bold">
+      <i class="bi bi-shield-lock me-2 text-primary"></i>Authentication Configuration
+    </h3>
+    <button 
+      *ngIf="configExists" 
+      class="btn btn-outline-danger btn-sm" 
+      type="button" 
+      (click)="deleteConfig()"
+      [disabled]="saving">
+      <i class="bi bi-trash me-1"></i>Delete Config
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+  </div>
+
+  <form *ngIf="!loading" [formGroup]="authForm" (ngSubmit)="submit()">
+    <!-- Selector Type Auth -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Authentication Type</label>
+      <select class="form-select" formControlName="auth_type">
+        <option [value]="AuthType.NONE">No Authentication (NONE)</option>
+        <option [value]="AuthType.BEARER_TOKEN">Bearer Token</option>
+        <option [value]="AuthType.API_KEY">API Key</option>
+        <option [value]="AuthType.BASIC_AUTH">Basic Auth</option>
+      </select>
+    </div>
+
+    <!-- 1. Bearer Token Block -->
+    <div *ngIf="authForm.value.auth_type === AuthType.BEARER_TOKEN" class="mb-3 bg-light p-3 rounded">
+      <label class="form-label">Bearer Token</label>
+      <input 
+        type="password" 
+        class="form-control" 
+        formControlName="bearer_token" 
+        placeholder="e.g. eyJhbGciOiJIUzI1Ni..." />
+      <small class="text-muted" *ngIf="configExists">
+        Leave unchanged ("********") to keep current token.
+      </small>
+    </div>
+
+    <!-- 2. API Key Block -->
+    <div *ngIf="authForm.value.auth_type === AuthType.API_KEY" class="mb-3 bg-light p-3 rounded">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Key Name</label>
+          <input 
+            type="text" 
+            class="form-control" 
+            formControlName="api_key_name" 
+            placeholder="X-API-KEY or api_key" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Key Location</label>
+          <select class="form-select" formControlName="api_key_location">
+            <option value="HEADER">Header</option>
+            <option value="QUERY">Query Parameter</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Key Value</label>
+          <input 
+            type="password" 
+            class="form-control" 
+            formControlName="api_key_value" 
+            placeholder="Secret API key value" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Basic Auth Block -->
+    <div *ngIf="authForm.value.auth_type === AuthType.BASIC_AUTH" class="mb-3 bg-light p-3 rounded">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Username</label>
+          <input type="text" class="form-control" formControlName="username" placeholder="Username" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-control" formControlName="password" placeholder="Password" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="d-flex justify-content-end mt-4">
+      <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving || authForm.invalid">
+        <i class="bi bi-check-circle me-1"></i>
+        {{ saving ? 'Saving...' : 'Save Configuration' }}
+      </button>
+    </div>
+  </form>
+</div>

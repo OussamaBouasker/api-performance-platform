@@ -1,0 +1,193 @@
+<section class="panel mt-3">
+
+  <div class="panel-header">
+
+    <div>
+      <h2 class="h5 mb-1 section-title">
+        <i class="bi bi-hdd-network"></i>
+        <span>API Management</span>
+      </h2>
+      <p class="text-muted mb-0">
+        Manage your APIs, configure endpoints and monitor their performance.
+      </p>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+      <input
+        class="form-control form-control-sm table-search"
+        type="search"
+        placeholder="Search APIs">
+
+      <button
+        class="btn btn-primary btn-sm"
+        routerLink="/apis/new">
+
+        <i class="bi bi-plus-circle me-1"></i>
+        Add API
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table align-middle mb-0">
+
+      <thead>
+
+        <tr>
+
+          <th>Name</th>
+
+          <th>Base URL</th>
+
+          <th>Status</th>
+
+          <th class="text-end">Actions</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let api of apis">
+
+          <td>
+
+            <div class="d-flex align-items-center gap-3">
+
+              <div
+                class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center"
+                style="width:42px;height:42px;">
+
+                <i class="bi bi-cloud-arrow-up fs-5 text-primary"></i>
+
+              </div>
+
+              <div>
+
+                <div class="fw-semibold">
+                  {{ api.name }}
+                </div>
+
+                <small class="text-muted">
+                  API #{{ api.id }}
+                </small>
+
+              </div>
+
+            </div>
+
+          </td>
+
+          <td>
+
+            <span class="text-muted">
+
+              {{ api.base_url }}
+
+            </span>
+
+          </td>
+
+<td>
+  <span
+    class="badge"
+    [ngClass]="{
+      'text-bg-success': api.status === 'ACTIVE',
+      'text-bg-danger': api.status === 'INACTIVE',
+      'text-bg-warning': api.status === 'TESTING'
+    }">
+    {{ api.status | titlecase }}
+  </span>
+</td>
+
+          <td class="text-end">
+
+            <div class="btn-group">
+
+              <button
+                class="btn btn-light btn-sm"
+                [routerLink]="['/apis', api.id]">
+
+                <i class="bi bi-eye"></i>
+
+              </button>
+
+              <button
+                class="btn btn-light btn-sm"
+                [routerLink]="['/apis/edit', api.id]">
+
+                <i class="bi bi-pencil-square"></i>
+
+              </button>
+
+<!-- Bouton Trash -->
+<button
+  class="btn btn-light btn-sm text-danger"
+  data-bs-toggle="modal"
+  data-bs-target="#deleteConfirmModal"
+  (click)="openDeleteModal(api.id)">
+  <i class="bi bi-trash"></i>
+</button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 mt-3">
+
+    <p class="text-muted small mb-0">
+
+      Total APIs : <strong>{{ apis.length }}</strong>
+
+    </p>
+
+  </div>
+
+</section>
+
+<!-- Modal Bootstrap de Confirmation -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title text-danger" id="deleteModalLabel">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmation de suppression
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        Êtes-vous sûr de vouloir supprimer cette API ? Cette action est irréversible.
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+          Annuler
+        </button>
+        <button 
+          type="button" 
+          class="btn btn-danger btn-sm" 
+          data-bs-dismiss="modal"
+          (click)="confirmDelete()">
+          Oui, Supprimer
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

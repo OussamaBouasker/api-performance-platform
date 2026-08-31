@@ -183,6 +183,7 @@ private initializeGoogleButton(): void {
         shape: 'rectangular',
         width: 360,
         logo_alignment: 'left'
+        
       }
     );
   };

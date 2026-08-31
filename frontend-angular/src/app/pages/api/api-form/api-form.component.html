@@ -1,0 +1,78 @@
+<section class="panel mt-3">
+
+  <div class="panel-header">
+    <div>
+      <h2 class="h5 mb-1 section-title">
+        <i class="bi" [ngClass]="isEditMode ? 'bi-pencil-square' : 'bi-plus-circle'"></i>
+        <!-- 1. Titre dynamique selon le mode -->
+        <span>{{ isEditMode ? 'Edit API' : 'Create API' }}</span>
+      </h2>
+
+      <!-- 2. Description dynamique selon le mode -->
+      <p class="text-muted mb-0">
+        {{ isEditMode ? 'Update the details and configuration of this API.' : 'Register a new API to monitor its performance.' }}
+      </p>
+    </div>
+  </div>
+
+  <div class="p-4">
+    <form [formGroup]="apiForm" (submit)="submit()">
+
+      <div class="mb-3">
+        <label class="form-label">API Name</label>
+        <input
+          class="form-control"
+          formControlName="name"
+          placeholder="Example: Payment API">
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Base URL</label>
+        <input
+          class="form-control"
+          formControlName="base_url"
+          placeholder="https://api.example.com">
+      </div>
+      <small class="text-danger" *ngIf="apiForm.get('base_url')?.errors?.['serverError']">
+        {{ apiForm.get('base_url')?.errors?.['serverError'] }}
+      </small>
+
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea
+          class="form-control"
+          rows="4"
+          formControlName="description">
+        </textarea>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Status</label>
+        <select class="form-select" formControlName="status">
+          <option value="ACTIVE">Active</option>
+          <option value="TESTING">Testing</option>
+          <option value="INACTIVE">Inactive</option>
+        </select>
+      </div>
+
+      <div class="d-flex justify-content-end gap-2">
+        <button
+          type="button"
+          routerLink="/apis"
+          class="btn btn-light">
+          Cancel
+        </button>
+
+        <button
+          class="btn btn-primary"
+          [disabled]="loading || apiForm.invalid">
+          <i class="bi bi-save me-1"></i>
+          <!-- 3. Libellé du bouton dynamique selon le mode -->
+          {{ loading ? 'Saving...' : (isEditMode ? 'Update API' : 'Save API') }}
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+</section>

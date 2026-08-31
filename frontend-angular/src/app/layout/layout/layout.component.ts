@@ -13,6 +13,12 @@ import {
 })
 export class LayoutComponent implements AfterViewInit, OnDestroy {
 
+  isSidebarCollapsed = false;
+
+  toggleSidebar(): void {
+    this.isSidebarCollapsed = !this.isSidebarCollapsed;
+  }
+
   private templateScript?: HTMLScriptElement;
 
   constructor(private renderer: Renderer2) {}

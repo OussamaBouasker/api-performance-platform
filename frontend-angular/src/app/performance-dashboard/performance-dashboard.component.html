@@ -1,0 +1,26 @@
+<div class="p-4" style="background: #090d16; min-height: 100vh; color: #f8fafc; font-family: sans-serif;">
+  
+  <div class="mb-4">
+    <h2 class="fw-bold" style="color: #38bdf8;">📈 Chronologie des Performances API</h2>
+    <p class="text-muted small">Évolution en temps réel de la latence et de la charge au fil du temps.</p>
+  </div>
+
+  <!-- Loader -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-info" role="status"></div>
+    <p class="text-muted small mt-2">Récupération des données réelles...</p>
+  </div>
+
+  <!-- Message d'erreur si échec -->
+  <div *ngIf="errorMessage" class="alert alert-danger">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Conteneur du Vrai Graphique -->
+  <div *ngIf="!loading && !errorMessage" class="p-4 rounded-3" style="background: #111827; border: 1px solid #1f2937; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+    <div style="height: 400px; position: relative;">
+      <canvas #timelineCanvas></canvas>
+    </div>
+  </div>
+
+</div>

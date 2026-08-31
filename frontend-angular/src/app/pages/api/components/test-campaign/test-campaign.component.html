@@ -1,0 +1,278 @@
+<div class="card border-0 shadow-sm p-4" style="background-color: #1e2530; color: #e2e8f0;">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h3 class="h6 fw-bold mb-0 text-white">
+      <i class="bi bi-speedometer2 text-primary me-2"></i>Test Campaigns
+    </h3>
+    <button class="btn btn-primary btn-sm" (click)="openCreateForm()" *ngIf="!showForm">
+      <i class="bi bi-plus-lg me-1"></i> New Campaign
+    </button>
+  </div>
+
+  <!-- Messages d'erreur et de succès -->
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = null"></button>
+  </div>
+
+  <div *ngIf="testResult" class="alert alert-success alert-dismissible fade show" role="alert" style="background-color: #153d2b; color: #a3e6cd; border-color: #198754;">
+    <h6 class="fw-bold"><i class="bi bi-check-circle-fill me-2"></i> Test Terminé !</h6>
+    <p class="mb-0">Statut : <strong>{{ testResult.status }}</strong></p>
+    <small *ngIf="testResult.result">
+      Total Requests: {{ testResult.result.total_requests }} | RPS: {{ testResult.result.total_rps }}
+    </small>
+    <button type="button" class="btn-close btn-close-white" (click)="testResult = null"></button>
+  </div>
+
+  <!-- 1. TABLEAU DES CAMPAGNES (READ) -->
+  <div *ngIf="!showForm">
+    <div *ngIf="loadingCampaigns" class="text-center py-4">
+      <div class="spinner-border spinner-border-sm text-primary"></div>
+    </div>
+
+    <div *ngIf="!loadingCampaigns && campaigns.length === 0" class="text-center py-4 text-muted rounded" style="background-color: #151a21;">
+      Aucune campagne de test configurée pour cette API.
+    </div>
+
+    <table *ngIf="!loadingCampaigns && campaigns.length > 0" class="table table-hover align-middle mb-0" style="background-color: #1e2530; color: #e2e8f0;">
+      <thead>
+        <tr style="border-color: #2a3441;">
+          <th>Name</th>
+          <th>Type</th>
+          <th>Users</th>
+          <th>Spawn Rate</th>
+          <th>Duration</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let c of campaigns" style="border-color: #2a3441;">
+          <td class="fw-semibold text-white">{{ c.name }}</td>
+          <td><span class="badge bg-secondary">{{ c.test_type }}</span></td>
+          <td>{{ c.number_of_users }}</td>
+          <td>{{ c.spawn_rate }}/s</td>
+          <td>{{ c.duration }}s</td>
+          <td>
+            <span class="badge" [ngClass]="{
+              'bg-warning text-dark': c.status === 'RUNNING',
+              'bg-success': c.status === 'COMPLETED',
+              'bg-danger': c.status === 'FAILED',
+              'bg-dark text-light border': !c.status
+            }">{{ c.status || 'READY' }}</span>
+          </td>
+          <td class="text-end">
+            <!-- Bouton Voir l'historique -->
+            <button 
+              class="btn btn-sm btn-outline-info me-1" 
+              (click)="loadHistory(c.id!)"
+              title="Voir l'historique des exécutions">
+              <i class="bi bi-clock-history"></i>
+            </button>
+
+            <!-- Bouton Lancer (START) -->
+            <button 
+              class="btn btn-success btn-sm me-1" 
+              (click)="startTest(c.id!)" 
+              [disabled]="starting || c.status === 'RUNNING'"
+              title="Lancer le test">
+              <i class="bi bi-play-fill" *ngIf="!starting"></i>
+              <span class="spinner-border spinner-border-sm" *ngIf="starting"></span>
+            </button>
+
+            <!-- Bouton Modifier -->
+            <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditForm(c)">
+              <i class="bi bi-pencil"></i>
+            </button>
+
+            <!-- Bouton Supprimer -->
+            <button class="btn btn-sm btn-outline-danger" (click)="deleteCampaign(c.id!)">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 📊 SECTION HISTORIQUE DES EXÉCUTIONS DES TESTS -->
+  <div *ngIf="selectedCampaignId && !showForm" class="card border-0 p-3 mt-4 rounded shadow" style="background-color: #151a21; color: #e2e8f0;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="h6 fw-bold mb-0 text-white">
+        <i class="bi bi-graph-up-arrow me-2 text-primary"></i>Historique des exécutions (Campagne #{{ selectedCampaignId }})
+      </h4>
+      <button class="btn-close btn-close-white" (click)="selectedCampaignId = undefined"></button>
+    </div>
+
+  
+
+    <div *ngIf="loadingHistory" class="text-center py-3">
+      <div class="spinner-border spinner-border-sm text-primary"></div>
+    </div>
+
+    <div *ngIf="!loadingHistory && historyList.length === 0" class="text-muted text-center py-3">
+      Aucun résultat enregistré pour cette campagne.
+    </div>
+
+<div *ngIf="!loadingHistory && historyList.length > 0" class="table-responsive">
+      <table class="table table-sm table-hover align-middle mb-0 text-light" style="background-color: #151a21;">
+        <thead style="background-color: #11161d; color: #ffffff; border-bottom: 2px solid #2a3441;">
+          <tr>
+            <th class="py-3 px-3 text-white fw-bold">Date & Heure</th>
+            <th class="py-3 px-3 text-white fw-bold">Total Requêtes</th>
+            <th class="py-3 px-3 text-white fw-bold">Erreurs</th>
+            <th class="py-3 px-3 text-white fw-bold">Temps Moyen</th>
+            <th class="py-3 px-3 text-white fw-bold">Débit (RPS)</th>
+            <th class="py-3 px-3 text-white fw-bold">Taux de Succès</th>
+            <th class="py-3 px-3 text-white fw-bold text-end" style="width: 160px;">Cause d'erreur</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let run of historyList">
+            <tr style="border-color: #2a3441;">
+              <td class="py-3 px-3">{{ run.created_at | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+              <td class="py-3 px-3">{{ run.total_requests }}</td>
+              <td class="py-3 px-3"><span class="text-danger fw-semibold">{{ run.failed_requests }}</span></td>
+              <td class="py-3 px-3">{{ run.average_response_time | number:'1.0-2' }} ms</td>
+              <td class="py-3 px-3">{{ run.throughput | number:'1.0-1' }} rps</td>
+              <td class="py-3 px-3">
+                <span class="badge" [ngClass]="run.success_rate >= 90 ? 'bg-success' : (run.success_rate > 0 ? 'bg-warning text-dark' : 'bg-danger')">
+                  {{ run.success_rate }}%
+                </span>
+              </td>
+<td class="py-3 px-3 text-end">
+                <div class="d-flex justify-content-end align-items-center w-100 gap-2">
+                  <!-- Bouton Cause d'erreur -->
+                  <button *ngIf="run.failure_reason" 
+                          class="btn btn-sm px-2 py-1 text-nowrap" 
+                          [ngClass]="run.showError ? 'btn-danger' : 'btn-outline-danger'"
+                          (click)="run.showError = !run.showError">
+                    <i class="bi bi-bug-fill me-1"></i>
+                    {{ run.showError ? 'Masquer' : "Cause d'erreur" }}
+                  </button>
+
+                  <!-- 🟢 Bouton pour afficher/masquer l'analyse IA -->
+                  <button *ngIf="run.is_anomaly || run.ai_report" 
+                          class="btn btn-sm px-2 py-1 text-nowrap" 
+                          [ngClass]="run.showAiReport ? 'btn-danger' : 'btn-outline-danger'"
+                          (click)="run.showAiReport = !run.showAiReport">
+                    <i class="bi bi-cpu-fill me-1"></i>
+                    {{ run.showAiReport ? "Masquer l'IA" : "Analyse IA" }}
+                  </button>
+
+                  <span *ngIf="!run.failure_reason && !run.is_anomaly && !run.ai_report" class="text-muted">-</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- LIGNE DÉROULANTE POUR LE MESSAGE D'ERREUR -->
+            <tr *ngIf="run.failure_reason && run.showError" style="background-color: #1e2530 !important;">
+              <td colspan="7" class="p-3 border-top-0">
+                <div class="alert alert-danger mb-0 py-2 px-3 border-0 rounded shadow-sm" style="background-color: #2c1518; color: #ff8b94;">
+                  <div class="fw-bold mb-1 small text-danger">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Détails de la cause d'erreur :
+                  </div>
+                  <code class="font-monospace d-block p-2 rounded border small" style="background-color: #151a21; color: #ff8b94; border-color: #dc3545 !important;">{{ run.failure_reason }}</code>
+                </div>
+              </td>
+            </tr>
+
+            <!-- 🤖 LIGNE DÉROULANTE DU BLOC IA (Affichée uniquement si run.showAiReport est true) -->
+            <tr *ngIf="(run.is_anomaly || run.ai_report) && run.showAiReport" style="background-color: #1e2530 !important;">
+              <td colspan="7" class="p-3 border-top-0">
+                <div class="card border-danger shadow-sm rounded-3 overflow-hidden text-start" style="background-color: #151a21; color: #e2e8f0;">
+                  
+                  <div class="card-header bg-danger text-white d-flex align-items-center justify-content-between py-2 px-3">
+                    <div class="d-flex align-items-center fw-bold small">
+                      <i class="bi bi-cpu-fill me-2 fs-5"></i>
+                      <span>Analyse Intelligente & Recommandations (Anomalie Détectée)</span>
+                    </div>
+                    <span *ngIf="run.confidence_score" class="badge bg-white text-danger fw-bold">
+                      Confiance : {{ run.confidence_score }}%
+                    </span>
+                  </div>
+
+                  <div class="card-body p-4" style="background-color: #151a21;">
+                    <div *ngIf="run.ai_report" class="mb-4">
+                      <div class="d-flex align-items-center text-info fw-bold small text-uppercase mb-2">
+                        <i class="bi bi-file-earmark-text-fill me-2 text-primary fs-5"></i> Rapport d'analyse
+                      </div>
+                      <div class="small p-3 rounded border-start border-primary border-4 shadow-sm"
+                           style="background-color: #1e2530; color: #e2e8f0; line-height: 1.7;"
+                           [innerHTML]="formatAiText(run.ai_report)">
+                      </div>
+                    </div>
+
+                    <div *ngIf="run.ai_recommendation">
+                      <div class="d-flex align-items-center text-warning fw-bold small text-uppercase mb-2">
+                        <i class="bi bi-lightbulb-fill me-2 text-warning fs-5"></i> Recommandations
+                      </div>
+                      <div class="small p-3 rounded border-start border-warning border-4 shadow-sm"
+                           style="background-color: #1e2530; color: #e2e8f0; line-height: 1.8;"
+                           [innerHTML]="formatAiText(run.ai_recommendation)">
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. FORMULAIRE (CREATE / UPDATE) -->
+  <form *ngIf="showForm" [formGroup]="campaignForm" (ngSubmit)="saveCampaign()" class="p-4 rounded shadow-sm border mt-3" style="background-color: #151a21; color: #e2e8f0; border-color: #2a3441 !important;">
+    <h4 class="h6 fw-bold mb-3 text-white">{{ selectedCampaignId ? 'Edit Campaign' : 'Create New Campaign' }}</h4>
+    
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label fw-semibold text-light">Target Endpoint</label>
+        <select class="form-select bg-dark text-light border-secondary" formControlName="endpoint">
+          <option value="" disabled>-- Select Endpoint --</option>
+          <option *ngFor="let ep of endpoints" [value]="ep.id">
+            [{{ ep.method }}] {{ ep.name }} ({{ ep.path }})
+          </option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label fw-semibold text-light">Campaign Name</label>
+        <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="name" placeholder="e.g. Load Test 100 Users" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label fw-semibold text-light">Test Type</label>
+        <select class="form-select bg-dark text-light border-secondary" formControlName="test_type">
+          <option value="LOAD">LOAD</option>
+          <option value="STRESS">STRESS</option>
+          <option value="SPIKE">SPIKE</option>
+          <option value="SOAK">SOAK</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label fw-semibold text-light">Number of Users</label>
+        <input type="number" class="form-control bg-dark text-light border-secondary" formControlName="number_of_users" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label fw-semibold text-light">Spawn Rate (u/s)</label>
+        <input type="number" class="form-control bg-dark text-light border-secondary" formControlName="spawn_rate" />
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label fw-semibold text-light">Duration (s)</label>
+        <input type="number" class="form-control bg-dark text-light border-secondary" formControlName="duration" />
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-outline-light btn-sm" type="button" (click)="showForm = false">Cancel</button>
+      <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving || campaignForm.invalid">
+        {{ saving ? 'Saving...' : 'Save Campaign' }}
+      </button>
+    </div>
+  </form>
+</div>
