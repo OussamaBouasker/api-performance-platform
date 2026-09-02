@@ -1,10 +1,9 @@
-<div class="edit-profile-page">
+<div class="profile-page">
 
-  <div class="page-header">
+  <div class="profile-header text-light mb-4">
     <div>
       <h2>Modifier mon profil</h2>
-
-      <p>
+      <p class="text-muted">
         Mettez à jour vos informations personnelles.
       </p>
     </div>
@@ -12,15 +11,23 @@
 
   <div
     *ngIf="isLoadingProfile"
-    class="loading-state"
+    class="profile-card loading-container bg-dark text-light border-secondary"
   >
-    <div class="spinner-border"></div>
-    <p>Chargement du profil...</p>
+    <div
+      class="spinner-border text-primary"
+      role="status"
+    >
+      <span class="visually-hidden">
+        Chargement...
+      </span>
+    </div>
+
+    <p class="text-muted mt-2">Chargement du profil...</p>
   </div>
 
   <div
     *ngIf="!isLoadingProfile"
-    class="edit-profile-card"
+    class="profile-card bg-dark text-light border-secondary shadow"
   >
 
     <div
@@ -43,10 +50,10 @@
       novalidate
     >
 
-      <div class="form-row">
+      <div class="profile-information">
 
-        <div class="form-group">
-          <label for="prenom">
+        <div class="information-item">
+          <label for="prenom" class="information-label">
             Prénom
           </label>
 
@@ -54,6 +61,7 @@
             id="prenom"
             type="text"
             formControlName="prenom"
+            class="form-control bg-dark text-light border-secondary"
             placeholder="Votre prénom"
             autocomplete="given-name"
             [class.is-invalid]="
@@ -63,7 +71,7 @@
           >
 
           <small
-            class="validation-message"
+            class="validation-message text-danger"
             *ngIf="
               prenom?.hasError('required') &&
               prenom?.touched
@@ -73,8 +81,8 @@
           </small>
         </div>
 
-        <div class="form-group">
-          <label for="nom">
+        <div class="information-item">
+          <label for="nom" class="information-label">
             Nom
           </label>
 
@@ -82,6 +90,7 @@
             id="nom"
             type="text"
             formControlName="nom"
+            class="form-control bg-dark text-light border-secondary"
             placeholder="Votre nom"
             autocomplete="family-name"
             [class.is-invalid]="
@@ -91,7 +100,7 @@
           >
 
           <small
-            class="validation-message"
+            class="validation-message text-danger"
             *ngIf="
               nom?.hasError('required') &&
               nom?.touched
@@ -101,88 +110,88 @@
           </small>
         </div>
 
+        <div class="information-item">
+          <label for="username" class="information-label">
+            Nom d’utilisateur
+          </label>
+
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            class="form-control bg-dark text-light border-secondary"
+            placeholder="Votre nom d’utilisateur"
+            autocomplete="username"
+            [class.is-invalid]="
+              username?.invalid &&
+              username?.touched
+            "
+          >
+
+          <small
+            class="validation-message text-danger"
+            *ngIf="
+              username?.hasError('required') &&
+              username?.touched
+            "
+          >
+            Le nom d’utilisateur est obligatoire.
+          </small>
+        </div>
+
+        <div class="information-item">
+          <label for="email" class="information-label">
+            Adresse e-mail
+          </label>
+
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            class="form-control bg-dark text-light border-secondary"
+            placeholder="votre@email.com"
+            autocomplete="email"
+            [class.is-invalid]="
+              email?.invalid &&
+              email?.touched
+            "
+          >
+
+          <small
+            class="validation-message text-danger"
+            *ngIf="
+              email?.hasError('required') &&
+              email?.touched
+            "
+          >
+            L’adresse e-mail est obligatoire.
+          </small>
+
+          <small
+            class="validation-message text-danger"
+            *ngIf="
+              email?.hasError('email') &&
+              email?.touched
+            "
+          >
+            Saisissez une adresse e-mail valide.
+          </small>
+        </div>
+
       </div>
 
-      <div class="form-group">
-        <label for="username">
-          Nom d’utilisateur
-        </label>
-
-        <input
-          id="username"
-          type="text"
-          formControlName="username"
-          placeholder="Votre nom d’utilisateur"
-          autocomplete="username"
-          [class.is-invalid]="
-            username?.invalid &&
-            username?.touched
-          "
-        >
-
-        <small
-          class="validation-message"
-          *ngIf="
-            username?.hasError('required') &&
-            username?.touched
-          "
-        >
-          Le nom d’utilisateur est obligatoire.
-        </small>
-      </div>
-
-      <div class="form-group">
-        <label for="email">
-          Adresse e-mail
-        </label>
-
-        <input
-          id="email"
-          type="email"
-          formControlName="email"
-          placeholder="votre@email.com"
-          autocomplete="email"
-          [class.is-invalid]="
-            email?.invalid &&
-            email?.touched
-          "
-        >
-
-        <small
-          class="validation-message"
-          *ngIf="
-            email?.hasError('required') &&
-            email?.touched
-          "
-        >
-          L’adresse e-mail est obligatoire.
-        </small>
-
-        <small
-          class="validation-message"
-          *ngIf="
-            email?.hasError('email') &&
-            email?.touched
-          "
-        >
-          Saisissez une adresse e-mail valide.
-        </small>
-      </div>
-
-      <div class="information-box">
-        <h4>Information</h4>
-
-        <p>
+      <div class="information-box bg-secondary bg-opacity-10 border border-secondary p-3 rounded mt-4 mb-4">
+        <h4 class="text-light h6 mb-2">Information</h4>
+        <p class="text-muted mb-0 small">
           La modification de l’adresse e-mail ne change pas
           automatiquement votre mot de passe.
         </p>
       </div>
 
-      <div class="form-actions">
-
+      <div class="profile-actions">
         <button
           type="button"
-          class="btn btn-secondary"
+          class="btn btn-outline-secondary text-light w-100"
           (click)="cancel()"
           [disabled]="isLoading"
         >
@@ -191,13 +200,12 @@
 
         <button
           type="submit"
-          class="btn btn-primary"
+          class="btn btn-primary w-100"
           [disabled]="isLoading"
         >
-
           <span
             *ngIf="isLoading"
-            class="spinner-border spinner-border-sm"
+            class="spinner-border spinner-border-sm me-1"
           ></span>
 
           <span *ngIf="!isLoading">
@@ -207,9 +215,7 @@
           <span *ngIf="isLoading">
             Enregistrement...
           </span>
-
         </button>
-
       </div>
 
     </form>

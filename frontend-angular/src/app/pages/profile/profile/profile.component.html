@@ -1,10 +1,9 @@
 <div class="profile-page">
 
-  <div class="profile-header">
+  <div class="profile-header text-light mb-4">
     <div>
       <h2>Mon profil</h2>
-
-      <p>
+      <p class="text-muted">
         Consultez les informations associées à votre compte.
       </p>
     </div>
@@ -12,7 +11,7 @@
 
   <div
     *ngIf="isLoading"
-    class="profile-card loading-container"
+    class="profile-card loading-container bg-dark text-light border-secondary"
   >
     <div
       class="spinner-border text-primary"
@@ -23,7 +22,7 @@
       </span>
     </div>
 
-    <p>Chargement du profil...</p>
+    <p class="text-muted mt-2">Chargement du profil...</p>
   </div>
 
   <div
@@ -35,104 +34,93 @@
 
   <div
     *ngIf="user && !isLoading"
-    class="profile-card"
+    class="profile-card bg-dark text-light border-secondary shadow"
   >
 
-    <div class="profile-summary">
+    <div class="profile-summary d-flex align-items-center gap-3">
 
-<div class="profile-avatar">
-  {{ user.prenom.charAt(0) }}
-  {{ user.nom.charAt(0) }}
-</div>
+      <div class="profile-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 60px; height: 60px; font-size: 1.25rem;">
+        {{ user.prenom.charAt(0) }}
+        {{ user.nom.charAt(0) }}
+      </div>
 
       <div class="profile-summary-content">
-
-        <h3>
+        <h3 class="text-light mb-1">
           {{ user.prenom }} {{ user.nom }}
         </h3>
 
-        <p>
+        <p class="text-muted mb-2">
           {{ user.email }}
         </p>
 
-        <span class="role-badge">
+        <span class="role-badge badge bg-secondary text-light">
           {{ user.role }}
         </span>
-
       </div>
 
     </div>
 
-    <hr>
+    <hr class="border-secondary my-4">
 
     <div class="profile-information">
 
-      <div class="information-item">
-        <span class="information-label">
+      <div class="information-item d-flex justify-content-between py-2 border-bottom border-secondary">
+        <span class="information-label text-muted">
           Nom d'utilisateur
         </span>
 
-        <span class="information-value">
+        <span class="information-value text-light fw-medium">
           {{ user.username || 'Non renseigné' }}
         </span>
       </div>
 
-      <div class="information-item">
-        <span class="information-label">
+      <div class="information-item d-flex justify-content-between py-2 border-bottom border-secondary">
+        <span class="information-label text-muted">
           Email vérifié
         </span>
 
         <span
-          class="status-badge"
-          [class.status-success]="user.is_email_verified"
-          [class.status-danger]="!user.is_email_verified"
+          class="status-badge badge"
+          [class.bg-success]="user.is_email_verified"
+          [class.bg-danger]="!user.is_email_verified"
         >
           {{ user.is_email_verified ? 'Oui' : 'Non' }}
         </span>
       </div>
 
-      <div class="information-item">
-        <span class="information-label">
+      <div class="information-item d-flex justify-content-between py-2 border-bottom border-secondary">
+        <span class="information-label text-muted">
           État du compte
         </span>
 
         <span
-          class="status-badge"
-          [class.status-success]="user.is_active"
-          [class.status-danger]="!user.is_active"
+          class="status-badge badge"
+          [class.bg-success]="user.is_active"
+          [class.bg-danger]="!user.is_active"
         >
           {{ user.is_active ? 'Actif' : 'Inactif' }}
         </span>
       </div>
 
-      <div class="information-item">
-        <span class="information-label">
+      <div class="information-item d-flex justify-content-between py-2">
+        <span class="information-label text-muted">
           Date de création
         </span>
 
-        <span class="information-value">
+        <span class="information-value text-light">
           {{ user.created_at | date:'dd/MM/yyyy à HH:mm' }}
         </span>
       </div>
 
     </div>
 
-    <div class="profile-actions">
-
+    <div class="profile-actions mt-4">
       <a
         routerLink="/edit-profile"
-        class="btn btn-primary"
+        class="btn btn-primary w-100"
       >
         Modifier mes informations
       </a>
-
-      <!-- <a
-        routerLink="/change-password"
-        class="btn btn-outline-secondary"
-      >
-        Changer le mot de passe
-      </a> -->
-
     </div>
 
   </div>
