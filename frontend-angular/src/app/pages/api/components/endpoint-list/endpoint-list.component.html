@@ -1,6 +1,6 @@
-<div class="card border-0 shadow-sm p-4">
+<div class="card border-0 shadow-sm p-4 bg-dark text-light">
   <div class="d-flex align-items-center justify-content-between mb-3">
-    <h3 class="h6 fw-bold mb-0">
+    <h3 class="h6 fw-bold mb-0 text-light">
       <i class="bi bi-diagram-2 text-primary me-2"></i>Endpoints List
     </h3>
     <button class="btn btn-primary btn-sm" (click)="openCreateForm()" *ngIf="!showForm">
@@ -14,13 +14,13 @@
       <div class="spinner-border spinner-border-sm text-primary"></div>
     </div>
 
-    <div *ngIf="!loading && endpoints.length === 0" class="text-center py-4 text-muted bg-light rounded">
+    <div *ngIf="!loading && endpoints.length === 0" class="text-center py-4 text-muted bg-secondary bg-opacity-10 border border-secondary rounded">
       Aucun endpoint configuré pour cette API.
     </div>
 
-    <table *ngIf="!loading && endpoints.length > 0" class="table table-hover align-middle">
+    <table *ngIf="!loading && endpoints.length > 0" class="table table-dark table-hover align-middle border-secondary">
       <thead>
-        <tr>
+        <tr class="text-muted">
           <th>Method</th>
           <th>Name</th>
           <th>Path</th>
@@ -39,21 +39,21 @@
               'bg-danger': ep.method === 'DELETE'
             }">{{ ep.method }}</span>
           </td>
-          <td class="fw-semibold">{{ ep.name }}</td>
-          <td><code>{{ ep.path }}</code></td>
-          <td><span class="badge bg-light text-dark border">{{ ep.expected_status_code }}</span></td>
+          <td class="fw-semibold text-light">{{ ep.name }}</td>
+          <td><code class="text-info">{{ ep.path }}</code></td>
+          <td><span class="badge bg-secondary text-light border border-secondary">{{ ep.expected_status_code }}</span></td>
           <td>
-            <span class="badge" [ngClass]="ep.requires_auth ? 'bg-info text-dark' : 'bg-secondary'">
+            <span class="badge" [ngClass]="ep.requires_auth ? 'bg-info text-dark' : 'bg-secondary text-light'">
               {{ ep.requires_auth ? 'Required' : 'No' }}
             </span>
           </td>
           <td class="text-end">
             <!-- Bouton Modifier -->
-            <button class="btn btn-light btn-sm me-1 text-primary" (click)="openEditForm(ep)">
+            <button class="btn btn-dark btn-sm me-1 text-primary border border-secondary" (click)="openEditForm(ep)">
               <i class="bi bi-pencil"></i>
             </button>
             <!-- Bouton Supprimer avec Modal -->
-            <button class="btn btn-light btn-sm text-danger" data-bs-toggle="modal" data-bs-target="#deleteEndpointModal" (click)="confirmDelete(ep.id!)">
+            <button class="btn btn-dark btn-sm text-danger border border-secondary" data-bs-toggle="modal" data-bs-target="#deleteEndpointModal" (click)="confirmDelete(ep.id!)">
               <i class="bi bi-trash"></i>
             </button>
           </td>
@@ -63,46 +63,46 @@
   </div>
 
   <!-- Formulaire d'Ajout / Édition d'Endpoint -->
-  <form *ngIf="showForm" [formGroup]="endpointForm" (ngSubmit)="submitForm()" class="bg-light p-3 rounded">
-    <h4 class="h6 fw-bold mb-3">{{ selectedEndpointId ? 'Edit Endpoint' : 'Add New Endpoint' }}</h4>
+  <form *ngIf="showForm" [formGroup]="endpointForm" (ngSubmit)="submitForm()" class="bg-dark p-4 rounded border border-secondary shadow-sm">
+    <h4 class="h6 fw-bold mb-3 text-light">{{ selectedEndpointId ? 'Edit Endpoint' : 'Add New Endpoint' }}</h4>
     <div class="row g-3">
       <div class="col-md-3">
-        <label class="form-label">HTTP Method</label>
-        <select class="form-select" formControlName="method">
+        <label class="form-label text-muted small fw-semibold">HTTP Method</label>
+        <select class="form-select bg-dark text-light border-secondary" formControlName="method">
           <option *ngFor="let m of methods" [value]="m">{{ m }}</option>
         </select>
       </div>
 
       <div class="col-md-9">
-        <label class="form-label">Endpoint Name</label>
-        <input type="text" class="form-control" formControlName="name" placeholder="e.g. Get all apis 1" />
+        <label class="form-label text-muted small fw-semibold">Endpoint Name</label>
+        <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="name" placeholder="e.g. Get all apis 1" />
       </div>
 
       <div class="col-md-8">
-        <label class="form-label">Path</label>
-        <input type="text" class="form-control" formControlName="path" placeholder="/api/apis/" />
+        <label class="form-label text-muted small fw-semibold">Path</label>
+        <input type="text" class="form-control bg-dark text-light border-secondary" formControlName="path" placeholder="/api/apis/" />
       </div>
 
       <div class="col-md-4">
-        <label class="form-label">Expected Status Code</label>
-        <input type="number" class="form-control" formControlName="expected_status_code" />
+        <label class="form-label text-muted small fw-semibold">Expected Status Code</label>
+        <input type="number" class="form-control bg-dark text-light border-secondary" formControlName="expected_status_code" />
       </div>
 
       <div class="col-12">
         <div class="form-check">
-          <input class="form-check-input" type="checkbox" formControlName="requires_auth" id="reqAuth">
-          <label class="form-check-label fw-semibold" for="reqAuth">
+          <input class="form-check-input bg-dark border-secondary" type="checkbox" formControlName="requires_auth" id="reqAuth">
+          <label class="form-check-label fw-semibold text-light" for="reqAuth">
             Requires Authentication (JWT / Api Key)
           </label>
         </div>
       </div>
       <!-- 🟢 NOUVEAU BLOC : CHAMP BODY (S'affiche si la méthode est POST, PUT ou PATCH) -->
       <div class="col-12" *ngIf="['POST', 'PUT', 'PATCH'].includes(endpointForm.get('method')?.value)">
-        <label class="form-label fw-semibold">
+        <label class="form-label fw-semibold text-light">
           Request Body (JSON)
         </label>
         <textarea
-          class="form-control font-monospace"
+          class="form-control font-monospace bg-dark text-light border-secondary"
           rows="4"
           formControlName="body"
           placeholder='{\n  "key": "value"\n}'>
@@ -111,8 +111,8 @@
       </div>
     </div>
 
-    <div class="d-flex justify-content-end gap-2 mt-3">
-      <button class="btn btn-outline-secondary btn-sm" type="button" (click)="showForm = false">Cancel</button>
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <button class="btn btn-outline-secondary btn-sm text-light" type="button" (click)="showForm = false">Cancel</button>
       <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving || endpointForm.invalid">
         {{ saving ? 'Saving...' : (selectedEndpointId ? 'Update Endpoint' : 'Save Endpoint') }}
       </button>
@@ -123,18 +123,18 @@
 <!-- Modal de Confirmation de Suppression -->
 <div class="modal fade" id="deleteEndpointModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
+    <div class="modal-content bg-dark text-light border-secondary">
       <div class="modal-header border-0">
         <h5 class="modal-title fw-bold text-danger">
           <i class="bi bi-exclamation-triangle me-2"></i>Delete Endpoint
         </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body text-muted">
         Etes-vous sûr de vouloir supprimer cet endpoint ? Cette action est irréversible.
       </div>
       <div class="modal-footer border-0">
-        <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm text-light" data-bs-dismiss="modal">Cancel</button>
         <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="executeDelete()">
           Delete
         </button>
